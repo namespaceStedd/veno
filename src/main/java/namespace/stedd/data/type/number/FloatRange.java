@@ -250,7 +250,7 @@ public class FloatRange extends FractionalNumberRange<Float> {
      */
     @Override
     public Float min() {
-        return this.bigMin().floatValue();
+        return java.lang.Math.clamp(this.bigMin().floatValue(), -Float.MAX_VALUE, Float.MAX_VALUE);
     }
 
     /**
@@ -260,7 +260,7 @@ public class FloatRange extends FractionalNumberRange<Float> {
      */
     @Override
     public Float max() {
-        return this.bigMax().floatValue();
+        return java.lang.Math.clamp(this.bigMax().floatValue(), -Float.MAX_VALUE, Float.MAX_VALUE);
     }
 
     /**
@@ -270,7 +270,7 @@ public class FloatRange extends FractionalNumberRange<Float> {
      */
     @Override
     public Float tLength() {
-        return this.bigLength().floatValue();
+        return java.lang.Math.clamp(this.bigLength().floatValue(), -Float.MAX_VALUE, Float.MAX_VALUE);
     }
 
     /**
@@ -302,7 +302,7 @@ public class FloatRange extends FractionalNumberRange<Float> {
     @Override
     public Float decrement(Float value) {
         return value != null ?
-                BigDecimal.valueOf(value).subtract(BigDecimal.valueOf(Float.MIN_VALUE)).floatValue() :
+                java.lang.Math.clamp(BigDecimal.valueOf(value).subtract(BigDecimal.valueOf(Float.MIN_VALUE)).floatValue(), -Float.MAX_VALUE, Float.MAX_VALUE) :
                 null;
     }
 
@@ -325,7 +325,7 @@ public class FloatRange extends FractionalNumberRange<Float> {
     @Override
     public Float increment(Float value) {
         return value != null ?
-                BigDecimal.valueOf(value).add(BigDecimal.valueOf(Float.MIN_VALUE)).floatValue() :
+                java.lang.Math.clamp(BigDecimal.valueOf(value).add(BigDecimal.valueOf(Float.MIN_VALUE)).floatValue(), -Float.MAX_VALUE, Float.MAX_VALUE) :
                 null;
     }
 

@@ -1,7 +1,10 @@
 package namespace.stedd.data.type;
 
+import namespace.stedd.data.regex.RegEx;
 import namespace.stedd.data.type.number.Range;
 
+import java.math.BigInteger;
+import java.util.Arrays;
 import java.util.Random;
 
 /**
@@ -9,6 +12,36 @@ import java.util.Random;
  * @author Namespace Stedd
  */
 public class ExoNumber extends Number {
+
+    /**
+     * Регулярное выражение по поиску целого числа.
+     */
+    public static final RegEx INTEGER_REGEX = RegEx.newBuilder(true, true)
+            .oneOf('-', '+').zeroOrMore()
+            .oneOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').zeroOrMore()
+            .oneOf('.', ',').zeroOrMore()
+            .oneOf('0').zeroOrMore()
+            .build();
+
+    /**
+     * Регулярное выражение по поиску дробного числа с точкой.
+     */
+    public static final RegEx DOT_DOUBLE_REGEX = RegEx.newBuilder(true, true)
+            .oneOf('-', '+').zeroOrMore()
+            .oneOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').zeroOrMore()
+            .add('\\', '.')
+            .oneOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').zeroOrMore()
+            .build();
+
+    /**
+     * Регулярное выражение по поиску дробного числа с запятой.
+     */
+    public static final RegEx COMMA_DOUBLE_REGEX = RegEx.newBuilder(true, true)
+            .oneOf('-', '+').zeroOrMore()
+            .oneOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').zeroOrMore()
+            .add(',')
+            .oneOf('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').zeroOrMore()
+            .build();
 
     protected Double number;   // Представляемое число
     protected Range range;   // Диапазон возможных значений числа
@@ -43,6 +76,26 @@ public class ExoNumber extends Number {
      */
     public static ExoNumber create(double number) {
         return new ExoNumber(number);
+    }
+
+    /**
+     * Проверка строки на принадлежность к целочисленному типу данных.
+     * @author Namespace Stedd
+     * @param string строка
+     * @return принадлежность строки к целочисленному типу данных
+     */
+    public static boolean isInteger(String string) {
+        return !ExoString.notNullStatus(string) || INTEGER_REGEX.match(string).find();
+    }
+
+    /**
+     * Проверка строки на принадлежность к дробному типу данных.
+     * @author Namespace Stedd
+     * @param string строка
+     * @return принадлежность строки к дробному типу данных
+     */
+    public static boolean isDouble(String string) {
+        return isInteger(string) || DOT_DOUBLE_REGEX.match(string).find() || COMMA_DOUBLE_REGEX.match(string).find();
     }
 
     /**
@@ -92,8 +145,9 @@ public class ExoNumber extends Number {
      * @return малое целое число
      */
     public static Short parseShort(Object shortable, Short ifNull) {
-        String shortableString = ExoString.parseString(shortable, ExoString.parseString(ifNull, null));
-        return ExoString.notNullStatus(shortableString) ? Short.parseShort(shortableString.split("\\.")[0]) : ifNull;
+        BigInteger bigInteger = parseBigInteger(shortable, null);
+        if (bigInteger != null) return bigInteger.shortValue();
+        else return ifNull;
     }
 
     /**
@@ -108,6 +162,20 @@ public class ExoNumber extends Number {
     }
 
     /**
+     * Получение малого целого числа по массиву байт.
+     * @author Namespace Stedd
+     * @param bytes массив байт
+     * @return малое целое число
+     */
+    public static short toShort(byte... bytes) {
+        short number = 0;
+        for (int i = bytes.length - 1, j = 0; i >= 0 && j < 4; i--, j++) {
+            number = (short) (number + ((bytes[i] & 0xff) << 8 * j));
+        }
+        return number;
+    }
+
+    /**
      * Получение массива байт по малому целому числу.
      * @author Namespace Stedd
      * @param number малое целое число
@@ -118,6 +186,24 @@ public class ExoNumber extends Number {
                 (byte) (number >> 8 & 0xff),
                 (byte) (number & 0xff)
         };
+    }
+
+    /**
+     * Получение массива байт по малому целому числу.
+     * @author Namespace Stedd
+     * @param number малое целое число
+     * @param deleteInsignificantBytes требование удалить незначащие байты
+     * @return массив байт
+     */
+    public static byte[] toByteArray(short number, boolean deleteInsignificantBytes) {
+        byte[] shortBytes = new byte[] {
+                (byte) (number >> 8 & 0xff),
+                (byte) (number & 0xff)
+        };
+        int index = 0;
+        // noinspection StatementWithEmptyBody
+        for (int i = 0; i < shortBytes.length && deleteInsignificantBytes && shortBytes[i] == 0x00; i++, index++);
+        return Arrays.copyOfRange(shortBytes, index, shortBytes.length);
     }
 
     /**
@@ -139,8 +225,20 @@ public class ExoNumber extends Number {
      * @return целое число
      */
     public static Integer parseInteger(Object integerable, Integer ifNull) {
-        String integerableString = ExoString.parseString(integerable, ExoString.parseString(ifNull, null));
-        return ExoString.notNullStatus(integerableString) ? Integer.parseInt(integerableString.split("\\.")[0]) : ifNull;
+        BigInteger bigInteger = parseBigInteger(integerable, null);
+        if (bigInteger != null) return bigInteger.intValue();
+        else return ifNull;
+    }
+
+    /**
+     * Получение целого числа по двум малым целым числам.
+     * @author Namespace Stedd
+     * @param high верхнее малое целое число
+     * @param low нижнее малое целое число
+     * @return целое число
+     */
+    public static int toInteger(short high, short low) {
+        return (high << 16 & 0xffff0000) + (low & 0xffff);
     }
 
     /**
@@ -150,11 +248,9 @@ public class ExoNumber extends Number {
      * @return целое число
      */
     public static int toInteger(byte... bytes) {
-        int shifter = Math.min(4, bytes.length) - 1;
         int number = 0;
         for (int i = bytes.length - 1, j = 0; i >= 0 && j < 4; i--, j++) {
-            int coefficient = 8 * (shifter - i);
-            number += (bytes[i] << coefficient) & (0xff << coefficient);
+            number += (bytes[i] & 0xff) << 8 * j;
         }
         return number;
     }
@@ -171,6 +267,24 @@ public class ExoNumber extends Number {
             intBytes[intBytes.length - i - 1] = (byte) ((number >> (8 * i)) & 0xff);
         }
         return intBytes;
+    }
+
+    /**
+     * Получение массива байт по целому числу.
+     * @author Namespace Stedd
+     * @param number целое число
+     * @param deleteInsignificantBytes требование удалить незначащие байты
+     * @return массив байт
+     */
+    public static byte[] toByteArray(int number, boolean deleteInsignificantBytes) {
+        byte[] intBytes = new byte[4];
+        for (int i = 0; i < intBytes.length; i++) {
+            intBytes[intBytes.length - i - 1] = (byte) ((number >> (8 * i)) & 0xff);
+        }
+        int index = 0;
+        // noinspection StatementWithEmptyBody
+        for (int i = 0; i < intBytes.length && deleteInsignificantBytes && intBytes[i] == 0x00; i++, index++);
+        return Arrays.copyOfRange(intBytes, index, intBytes.length);
     }
 
     /**
@@ -203,8 +317,9 @@ public class ExoNumber extends Number {
      * @return большое целое число
      */
     public static Long parseLong(Object longable, Long ifNull) {
-        String longableString = ExoString.parseString(longable, ExoString.parseString(ifNull, null));
-        return ExoString.notNullStatus(longableString) ? Long.parseLong(longableString) : ifNull;
+        BigInteger bigInteger = parseBigInteger(longable, null);
+        if (bigInteger != null) return bigInteger.longValue();
+        else return ifNull;
     }
 
     /**
@@ -218,17 +333,26 @@ public class ExoNumber extends Number {
     }
 
     /**
+     * Получение большого целого числа по двум целым числам.
+     * @author Namespace Stedd
+     * @param high верхнее целое число
+     * @param low нижнее целое число
+     * @return большое целое число
+     */
+    public static long toLong(int high, int low) {
+        return ((long) high << 32 & 0xffffffff00000000L) + (low & 0xffffffffL);
+    }
+
+    /**
      * Получение большого целого числа по массиву байт.
      * @author Namespace Stedd
      * @param bytes массив байт
      * @return большое целое число
      */
     public static long toLong(byte... bytes) {
-        int shifter = Math.min(8, bytes.length) - 1;
         long number = 0;
         for (int i = bytes.length - 1, j = 0; i >= 0 && j < 8; i--, j++) {
-            int coefficient = 8 * (shifter - i);
-            number += ((long) bytes[i] << coefficient) & (0xffL << coefficient);
+            number += (bytes[i] & 0xffL) << 8 * j;
         }
         return number;
     }
@@ -245,6 +369,24 @@ public class ExoNumber extends Number {
             longBytes[longBytes.length - i - 1] = (byte) ((number >> (8 * i)) & 0xff);
         }
         return longBytes;
+    }
+
+    /**
+     * Получение массива байт по большому целому числу.
+     * @author Namespace Stedd
+     * @param number большое целое число
+     * @param deleteInsignificantBytes требование удалить незначащие байты
+     * @return массив байт
+     */
+    public static byte[] toByteArray(long number, boolean deleteInsignificantBytes) {
+        byte[] longBytes = new byte[8];
+        for (int i = 0; i < longBytes.length; i++) {
+            longBytes[longBytes.length - i - 1] = (byte) ((number >> (8 * i)) & 0xff);
+        }
+        int index = 0;
+        // noinspection StatementWithEmptyBody
+        for (int i = 0; i < longBytes.length && deleteInsignificantBytes && longBytes[i] == 0x00; i++, index++);
+        return Arrays.copyOfRange(longBytes, index, longBytes.length);
     }
 
     /**
@@ -289,7 +431,34 @@ public class ExoNumber extends Number {
      */
     public static Double parseNumber(Object numerable, Double ifNull) {
         String numerableString = ExoString.parseString(numerable, ExoString.parseString(ifNull, null));
-        return ExoString.notNullStatus(numerableString) ? Double.parseDouble(numerableString) : ifNull;
+        if (ExoString.notNullStatus(numerableString)) {
+            return Double.parseDouble(numerableString.replace(",", "."));
+        } else return ifNull;
+    }
+
+    /**
+     * Преобразование объекта в малочисловое значение с проверкой на NULL.
+     * @author Namespace Stedd
+     * @param floatable подвергающийся малоочислению объект
+     * @param ifNull значение при пустом объекте
+     * @return числовое значение
+     */
+    public static float parseFloat(Object floatable, float ifNull) {
+        return parseFloat(floatable, Float.valueOf(ifNull));
+    }
+
+    /**
+     * Преобразование объекта в малочисловое значение с проверкой на NULL.
+     * @author Namespace Stedd
+     * @param floatable подвергающийся малоочислению объект
+     * @param ifNull значение при пустом объекте
+     * @return числовое значение
+     */
+    public static Float parseFloat(Object floatable, Float ifNull) {
+        String numerableString = ExoString.parseString(floatable, ExoString.parseString(ifNull, null));
+        if (ExoString.notNullStatus(numerableString)) {
+            return Float.parseFloat(numerableString.replace(",", "."));
+        } else return ifNull;
     }
 
     /**
@@ -301,6 +470,24 @@ public class ExoNumber extends Number {
     @Override
     public double doubleValue() {
         return parseNumber(this.number, 0);
+    }
+
+    /**
+     * Преобразование объекта в самое большое целое число с проверкой на NULL.
+     * @author Namespace Stedd
+     * @param bigIntegerable подвергающийся самому большеоцелоочислению объект
+     * @param ifNull значение при пустом объекте
+     * @return самое большое целое число
+     */
+    public static BigInteger parseBigInteger(Object bigIntegerable, BigInteger ifNull) {
+        String bigIntegerableString = ExoString.parseString(bigIntegerable, ExoString.parseString(ifNull, null));
+        if (ExoString.notNullStatus(bigIntegerableString)) {
+            String integerPart = bigIntegerableString.replace(",", ".").split("\\.")[0];
+            if (!integerPart.isEmpty() && ExoString.stringEquals(integerPart, "+", "-")) {
+                integerPart += "0";
+            }
+            return new BigInteger(ExoString.notNullStatus(integerPart) ? integerPart : "0");
+        } else return ifNull;
     }
 
     /**

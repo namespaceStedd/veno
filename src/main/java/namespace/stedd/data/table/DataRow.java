@@ -7,6 +7,6 @@ import java.util.Map;
  * @author Namespace Stedd
  */
 public interface DataRow {
-    String getInfo(ColumnList column);   // Получение информации по столбцу
-    Map<ColumnList, String> getInfo(ColumnList[] columns);   // Получение информации по всей строке
+    String getInfo(Column column);   // Получение информации по столбцу
+    Map<Column, String> getInfo(Column[] columns);   // Получение информации по всей строке
 }

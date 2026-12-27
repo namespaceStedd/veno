@@ -5,6 +5,7 @@ import namespace.stedd.data.type.number.Math;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.math.BigInteger;
 
 /**
  * Расширенное представление байта.
@@ -119,8 +120,9 @@ public class ExoByte extends Number {
      * @return байт-числовое значение
      */
     public static Byte parseByte(Object byteable, Byte ifNull) {
-        String byteableString = ExoString.parseString(byteable, ExoString.parseString(ifNull, null));
-        return ExoString.notNullStatus(byteableString) ? Byte.parseByte(byteableString.split("\\.")[0]) : ifNull;
+        BigInteger bigInteger = ExoNumber.parseBigInteger(byteable, null);
+        if (bigInteger != null) return bigInteger.byteValue();
+        else return ifNull;
     }
 
     /**

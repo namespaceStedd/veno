@@ -5,7 +5,7 @@
   <!-- Параметры проекта -->
   <groupId>namespace.stedd</groupId>
   <artifactId>data</artifactId>
-  <version>1.7</version>
+  <version>1.8</version>
   <packaging>jar</packaging>
   <name>veno</name>
   <description>Библиотека по управлению данными</description>
@@ -22,7 +22,7 @@
   <!-- Публикация -->
   <distributionManagement>
     <repository>
-      <id>veno</id>
+      <id>github</id>
       <name>namespaceStedd</name>
       <url>https://maven.pkg.github.com/namespacestedd/veno</url>
     </repository>
@@ -82,6 +82,27 @@
       <groupId>com.google.auto.service</groupId>
       <artifactId>auto-service-annotations</artifactId>
       <version>1.1.1</version>
+    </dependency>
+    <!-- Таблички -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi</artifactId>
+      <version>6.0.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>6.0.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-csv</artifactId>
+      <version>1.14.1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.odftoolkit</groupId>
+      <artifactId>odfdom-java</artifactId>
+      <version>0.13.0</version>
     </dependency>
   </dependencies>
 

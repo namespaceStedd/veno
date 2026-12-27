@@ -1,9 +1,15 @@
 package namespace.stedd.data.regex;
 
+import namespace.stedd.data.Converter;
+import namespace.stedd.data.adapter.Notify;
+import namespace.stedd.data.lang.Alphabet;
 import namespace.stedd.data.lang.Letter;
+import namespace.stedd.data.lang.pack.RussianLetter;
 import namespace.stedd.data.type.number.Range;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Диапазон символов.
@@ -11,19 +17,18 @@ import java.math.BigInteger;
  */
 public class CharRange extends Range<Character> {
 
-    @Deprecated(since = "1.7", forRemoval = true)
-    private char firstChar;   // Первый символ
-    @Deprecated(since = "1.7", forRemoval = true)
-    private char lastChar;   // Последний символ
+    /**
+     * Расширенный алфавит для дополнительных букв (например, Ёё).
+     */
+    private final List<Character> extendedAlphabet;
 
     /**
      * Создание диапазона символов по умолчанию.
      * @author Namespace Stedd
      */
     public CharRange() {
-//        this.firstChar = '0';
-//        this.lastChar = '9';
         super();
+        this.extendedAlphabet = new ArrayList<>();
     }
 
     /**
@@ -34,43 +39,8 @@ public class CharRange extends Range<Character> {
      */
     public CharRange(int a, int b) {
         super((char) a, (char) b);
-        int min = Math.min(a, b),
-                max = Math.max(a, b);
-
-        // Если оба числа не укладываются в максимальную цифру
-        if (min > 9) {
-//            this.firstChar = '9';
-//            this.lastChar = '9';
-//            super('9', '9');
-            super.min = '9';
-            super.max = '9';
-            return;
-        }
-
-        // Если оба числа не укладываются в минимальную цифру
-        if (max < 0) {
-//            this.firstChar = '0';
-//            this.lastChar = '0';
-            super.min = '0';
-            super.max = '0';
-            return;
-        }
-
-        // Если минимальное число не укладывается в минимальную цифру
-//        this.firstChar = min < 0 ?
-//                '0' :
-//                (char) (min + '0');
-        super.min = min < 0 ?
-                '0' :
-                (char) (min + '0');
-
-        // Если максимальное число не укладывается в максимальную цифру
-//        this.lastChar = max > 9 ?
-//                '9' :
-//                (char) (max + '0');
-        super.max = max > 9 ?
-                '9' :
-                (char) (max + '0');
+        this.extendedAlphabet = new ArrayList<>();
+        this.digitCharsChecking(a, b);
     }
 
     /**
@@ -80,25 +50,38 @@ public class CharRange extends Range<Character> {
      * @param lastLetter последняя буква
      * @param isCapital показатель принадлежности буквы к заглавной
      */
+    @Notify("Некоторые алфавиты могут содержать символы, выходящие за диапазон переданных first и last букв. Используйте конструктор с указанием алфавита, чтобы избежать потерь!")
     public CharRange(Letter firstLetter, Letter lastLetter, boolean isCapital) {
         super();
-        if (firstLetter.ordinal() > lastLetter.ordinal()) {
-            Letter spinOffLetter = firstLetter;
-            firstLetter = lastLetter;
-            lastLetter = spinOffLetter;
-        }
-//        this.firstChar = isCapital ?
-//                firstLetter.getCapitalLetter() :
-//                firstLetter.getSmallLetter();
-//        this.lastChar = isCapital ?
-//                lastLetter.getCapitalLetter() :
-//                lastLetter.getSmallLetter();
-        super.min = isCapital ?
-                firstLetter.getCapitalLetter() :
-                firstLetter.getSmallLetter();
-        super.max = isCapital ?
-                lastLetter.getCapitalLetter() :
-                lastLetter.getSmallLetter();
+        this.extendedAlphabet = new ArrayList<>();
+        this.letterCharsChecking(null, firstLetter, lastLetter, isCapital);
+    }
+
+    /**
+     * Создание диапазона русско-буквенных символов (Буква Ё Matter!).
+     * @author Namespace Stedd
+     * @param firstLetter первая русская буква
+     * @param lastLetter последняя русская буква
+     * @param isCapital показатель принадлежности буквы к заглавной
+     */
+    public CharRange(RussianLetter firstLetter, RussianLetter lastLetter, boolean isCapital) {
+        super();
+        this.extendedAlphabet = new ArrayList<>();
+        this.letterCharsChecking(Alphabet.Russian, firstLetter, lastLetter, isCapital);
+    }
+
+    /**
+     * Создание диапазона буквенных символов.
+     * @author Namespace Stedd
+     * @param alphabet используемый алфавит
+     * @param firstLetter первая буква
+     * @param lastLetter последняя буква
+     * @param isCapital показатель принадлежности буквы к заглавной
+     */
+    public CharRange(Alphabet alphabet, Letter firstLetter, Letter lastLetter, boolean isCapital) {
+        super();
+        this.extendedAlphabet = new ArrayList<>();
+        this.letterCharsChecking(alphabet, firstLetter, lastLetter, isCapital);
     }
 
     /**
@@ -125,6 +108,129 @@ public class CharRange extends Range<Character> {
     }
 
     /**
+     * Создание диапазона русско-буквенных символов (Буква Ё Matter!).
+     * @author Namespace Stedd
+     * @param firstLetter первая русская буква
+     * @param lastLetter последняя русская буква
+     * @param isCapital показатель принадлежности буквы к заглавной
+     * @return диапазон символов
+     */
+    public static CharRange of(RussianLetter firstLetter, RussianLetter lastLetter, boolean isCapital) {
+        return new CharRange(firstLetter, lastLetter, isCapital);
+    }
+
+    /**
+     * Создание диапазона числовых символов.
+     * @author Namespace Stedd
+     * @param alphabet используемый алфавит
+     * @param firstLetter первая буква
+     * @param lastLetter последняя буква
+     * @param isCapital показатель принадлежности буквы к заглавной
+     * @return диапазон символов
+     */
+    public static CharRange of(Alphabet alphabet, Letter firstLetter, Letter lastLetter, boolean isCapital) {
+        return new CharRange(alphabet, firstLetter, lastLetter, isCapital);
+    }
+
+    /**
+     * Проверка диапазона числовых символов.
+     * @author Namespace Stedd
+     * @param a минимальная цифра
+     * @param b максимальная цифра
+     */
+    private void digitCharsChecking(int a, int b) {
+        int min = Math.min(a, b),
+                max = Math.max(a, b);
+
+        // Если оба числа не укладываются в максимальную цифру
+        if (min > 9) {
+            super.min = '9';
+            super.max = '9';
+            return;
+        }
+
+        // Если оба числа не укладываются в минимальную цифру
+        if (max < 0) {
+            super.min = '0';
+            super.max = '0';
+            return;
+        }
+
+        // Если минимальное число не укладывается в минимальную цифру
+        super.min = min < 0 ?
+                '0' :
+                (char) (min + '0');
+
+        // Если максимальное число не укладывается в максимальную цифру
+        super.max = max > 9 ?
+                '9' :
+                (char) (max + '0');
+    }
+
+    /**
+     * Проверка диапазона буквенных символов.
+     * @author Namespace Stedd
+     * @param alphabet используемый алфавит
+     * @param firstLetter первая буква
+     * @param lastLetter последняя буква
+     * @param isCapital показатель принадлежности буквы к заглавной
+     */
+    private void letterCharsChecking(Alphabet alphabet, Letter firstLetter, Letter lastLetter, boolean isCapital) {
+        if (firstLetter.ordinal() > lastLetter.ordinal()) {
+            Letter spinOffLetter = firstLetter;
+            firstLetter = lastLetter;
+            lastLetter = spinOffLetter;
+        }
+        super.min = isCapital ?
+                firstLetter.getCapitalLetter() :
+                firstLetter.getSmallLetter();
+        super.max = isCapital ?
+                lastLetter.getCapitalLetter() :
+                lastLetter.getSmallLetter();
+        for (int i = firstLetter.ordinal();
+             alphabet != null && i <= lastLetter.ordinal() && i < alphabet.getLetters().length;
+             i++) {
+            Letter alphabetLetter = alphabet.getLetters()[i];
+            char letter = isCapital ? alphabetLetter.getCapitalLetter() : alphabetLetter.getSmallLetter();
+            if (!this.isInRange(letter)) {
+                this.extendedAlphabet.add(letter);
+            }
+        }
+    }
+
+    /**
+     * Получение расширенного алфавита.
+     * @author Namespace Stedd
+     * @return расширенный алфавит
+     */
+    public Character[] getExtendedAlphabet() {
+        return Converter.toArray(this.extendedAlphabet, Character.class);
+    }
+
+    /**
+     * Проверка нахождения символа в пределах заданного диапазона.
+     * @author Namespace Stedd
+     * @param charee проверяемый символ
+     * @return нахождение символа в пределах диапазона
+     */
+    @Override
+    public boolean isInRange(Character charee) {
+        return charee != null && (this.min <= charee && charee <= this.max || this.extendedAlphabet.contains(charee));
+    }
+
+    /**
+     * Проверка нахождения числа в пределах заданного диапазона.
+     * @author Namespace Stedd
+     * @param number проверяемое число
+     * @param min минимальное значение
+     * @param max максимальное значение
+     * @return нахождение числа в пределах диапазона
+     */
+    public static boolean isInRange(int number, int min, int max) {
+        return min <= number && number <= max;
+    }
+
+    /**
      * Получение длины ограниченного диапазона.
      * @author Namespace Stedd
      * @return длина ограниченного диапазона
@@ -133,7 +239,7 @@ public class CharRange extends Range<Character> {
     public BigInteger bigLength() {
         long max = this.max(),
                 min = this.min(),
-                addition = max < min ? 0 : 1;
+                addition = (max < min ? 0 : 1) + this.extendedAlphabet.size();
         return BigInteger.valueOf(max)
                 .subtract(BigInteger.valueOf(min))
                 .add(BigInteger.valueOf(addition));
@@ -220,7 +326,7 @@ public class CharRange extends Range<Character> {
      */
     @Override
     public Character incrementStep() {
-        return null;
+        return 1;
     }
 
     /**

@@ -43,6 +43,19 @@ public class ExoString {
     }
 
     /**
+     * Преобразование объекта в символ с проверкой на NULL.
+     * @author Namespace Stedd
+     * @param charable подвергающийся символизму объект
+     * @param ifNull значение при пустом объекте
+     * @return символичное значение
+     * // TODO: DELETE -> для записи в Базу данных
+     */
+    public static char parseChar(Object charable, char ifNull) {
+        String string = ExoString.parseString(charable, ifNull + "");
+        return ExoString.notNullStatus(string) ? string.charAt(0) : ifNull;
+    }
+
+    /**
      * Получение текущей строки.
      * @author Namespace Stedd
      * @return текущая строка
@@ -489,6 +502,39 @@ public class ExoString {
                 index,
                 Character.toLowerCase(string.charAt(index))
         );
+    }
+
+    /**
+     * Перенос строки по максимальной ширине.
+     * @author Namespace Stedd
+     * @param string исходная строка
+     * @param maxWidth максимальная ширина строки
+     * @return перенесённая строка
+     */
+    public static String[] split(String string, int maxWidth) {
+        String[] split = new String[(int) Math.ceil(string.length() / (double) maxWidth)];
+        for (int i = 0; !string.isEmpty(); i++) {
+            int width = Math.min(string.length(), maxWidth);
+            split[i] = string.substring(0, width);
+            string = string.substring(width);
+        }
+        return split;
+    }
+
+    /**
+     * Проверка нахождения строки в массиве строк.
+     * @author Namespace Stedd
+     * @param string строка
+     * @param strings массив строк
+     * @return нахождение строки в массиве
+     */
+    public static boolean stringEquals(String string, String... strings) {
+        for (String substring : strings) {
+            if (string.equals(substring)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

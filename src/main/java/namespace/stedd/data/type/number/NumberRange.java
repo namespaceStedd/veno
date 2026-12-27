@@ -1,5 +1,7 @@
 package namespace.stedd.data.type.number;
 
+import namespace.stedd.data.type.ExObject;
+
 import java.math.BigInteger;
 
 /**
@@ -57,6 +59,17 @@ public abstract class NumberRange<T extends Number> extends Range<T> {
      */
     public NumberRange(T min, boolean minIncluded, T max, boolean maxIncluded) {
         super(min, minIncluded, max, maxIncluded);
+    }
+
+    /**
+     * Проверка нахождения числа в пределах заданного диапазона.
+     * @author Namespace Stedd
+     * @param number проверяемое число
+     * @return нахождение числа в пределах диапазона
+     */
+    @Override
+    public boolean isInRange(T number) {
+        return ExObject.noOneIsNull(number) && !isSwapNecessary(this.min(), number) && !isSwapNecessary(number, this.max());
     }
 
     /**

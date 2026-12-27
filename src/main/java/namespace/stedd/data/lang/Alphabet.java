@@ -117,6 +117,15 @@ public enum Alphabet {
     }
 
     /**
+     * Получение всех символов алфавита.
+     * @author Namespace Stedd
+     * @return полный алфавит
+     */
+    public Letter[] getLetters() {
+        return this.letters;
+    }
+
+    /**
      * Получение первых символов алфавита.
      * @author Namespace Stedd
      * @param length количество первых символов

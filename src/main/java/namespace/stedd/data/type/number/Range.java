@@ -136,6 +136,11 @@ public abstract class Range<T> {
         return new Range<>() {
 
             @Override
+            public boolean isInRange(T number) {
+                return false;
+            }
+
+            @Override
             public BigInteger bigLength() {
                 return BigInteger.ZERO;
             }
@@ -183,6 +188,14 @@ public abstract class Range<T> {
     }
 
     /**
+     * Проверка нахождения числа в пределах заданного диапазона.
+     * @author Namespace Stedd
+     * @param number проверяемое число
+     * @return нахождение числа в пределах диапазона
+     */
+    public abstract boolean isInRange(T number);
+
+    /**
      * Создание ограниченного снизу диапазона значений.
      * @author Namespace Stedd
      * @param min минимальное значение
@@ -203,6 +216,11 @@ public abstract class Range<T> {
      */
     public static <T> Range<T> fromMin(T min, boolean isIncluded) {
         return new Range<>(min, Type.MIN, isIncluded) {
+
+            @Override
+            public boolean isInRange(T number) {
+                return false;
+            }
 
             @Override
             public BigInteger bigLength() {
@@ -272,6 +290,11 @@ public abstract class Range<T> {
      */
     public static <T> Range<T> toMax(T max, boolean isIncluded) {
         return new Range<>(max, Type.MAX, isIncluded) {
+
+            @Override
+            public boolean isInRange(T number) {
+                return false;
+            }
 
             @Override
             public BigInteger bigLength() {
@@ -344,6 +367,11 @@ public abstract class Range<T> {
      */
     public static <T> Range<T> create(T min, boolean minIncluded, T max, boolean maxIncluded) {
         return new Range<>(min, minIncluded, max, maxIncluded) {
+
+            @Override
+            public boolean isInRange(T number) {
+                return false;
+            }
 
             @Override
             public BigInteger bigLength() {

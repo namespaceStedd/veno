@@ -36,6 +36,16 @@ public class ExoBoolean {
     }
 
     /**
+     * Проверка строки на принадлежность к логическому типу данных.
+     * @author Namespace Stedd
+     * @param string строка
+     * @return принадлежность строки к логическому типу данных
+     */
+    public static boolean isBoolean(String string) {
+        return !ExoString.notNullStatus(string) || ExoString.stringEquals(string.toLowerCase(), "true", "false", "t", "f", "1", "0", "истина", "ложь", "yes", "no", "y", "n");
+    }
+
+    /**
      * Получение представляемого логического типа данных.
      * @author Namespace Stedd
      * @return представляемый логический тип данных
@@ -83,7 +93,9 @@ public class ExoBoolean {
      */
     public static Boolean parseBoolean(Object booleanable, Boolean ifNull) {
         String booleanableString = ExoString.parseString(booleanable, ExoString.parseString(ifNull, null));
-        return ExoString.notNullStatus(booleanableString) ? Boolean.parseBoolean(booleanableString) : ifNull;
+        if (ExoString.notNullStatus(booleanableString)) {
+            return Boolean.parseBoolean(booleanableString);
+        } else return ifNull;
     }
 
     /**

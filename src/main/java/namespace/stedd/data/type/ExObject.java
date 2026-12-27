@@ -2,6 +2,7 @@ package namespace.stedd.data.type;
 
 import com.google.gson.Gson;
 import namespace.stedd.data.Converter;
+import namespace.stedd.data.adapter.Notify;
 
 import java.lang.reflect.Field;
 import java.util.HashMap;
@@ -175,6 +176,72 @@ public interface ExObject {
         for (Field field : fields) {
             // Обновление полей, на которых присутствует значение
             ExoField.updateWithNullAvoiding(field, object, this);
+        }
+    }
+
+    /**
+     * Проверка передаваемых объектов на NOT NULL.
+     * @author Namespace Stedd
+     * @param objects массив объектов
+     * @return показатель того, что ни один из переданных объектов не NULL
+     */
+    static boolean noOneIsNull(Object... objects) {
+        if (objects == null) {
+            return false;
+        }
+        for (Object object : objects) {
+            if (object == null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Получение пустого объекта.
+     * @author Namespace Stedd
+     * @return пустой объект
+     */
+    default <T extends ExObject> T emptyObject() {
+        try {
+            // Создание копии с помощью рефлексии и пустого конструктора
+            // System.out.println(this.getClass().getName());
+            // noinspection unchecked
+            Class<T> tClass = (Class<T>) this.getClass();
+            return tClass.getDeclaredConstructor().newInstance();
+        }
+        catch (Exception exception) {
+            return null;
+        }
+    }
+
+    /**
+     * Копирование объекта.
+     * @author Namespace Stedd
+     * @return скопированный объект
+     * @param <T> реализующий интерфейс класс
+     */
+    @Notify("Метод не сработает, если у вас не будет пустого конструктора!")
+    default <T extends ExObject> T copy() {
+        // Создание пустого объекта с помощью рефлексии
+        T exObject = this.emptyObject();
+        try {
+            // Получение всех поля класса
+            Field[] fields = this.getClass().getDeclaredFields();
+            // Проход по каждому полю
+            for (Field field : fields) {
+                // Снимаем ограничение доступа (если поле private)
+                field.setAccessible(true);
+                // Получение значения поля
+                Object value = field.get(this);
+                // Обновление значения поля для копии объекта
+                field.set(exObject, value);
+            }
+            // Возвращение точно скопированного объекта
+            return exObject;
+        } catch (Exception ignored) {
+            // Возвращение возможно скопированного объекта
+            return exObject;
         }
     }
 
